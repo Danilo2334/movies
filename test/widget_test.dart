@@ -1,30 +1,70 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:movies/main.dart';
+import 'package:movies_app/features/movies/models/movie.dart';
+import 'package:movies_app/features/movies/models/movie_cast.dart';
+import 'package:movies_app/features/movies/models/trailer.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  test('Movie.fromMap parses numeric rating safely', () {
+    final map = {
+      'id': '1',
+      'title': 'Her',
+      'year': 2013,
+      'type': 'Drama',
+      'duration': '2h 6min',
+      'director': 'Spike Jonze',
+      'synopsis': 'Plot summary',
+      'poster_url': 'https://example.com/poster.jpg',
+      'genres': 'Drama, Romance',
+      'rating': 8.5,
+    };
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    final movie = Movie.fromMap(map);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    expect(movie.id, '1');
+    expect(movie.title, 'Her');
+    expect(movie.year, 2013);
+    expect(movie.type, 'Drama');
+    expect(movie.duration, '2h 6min');
+    expect(movie.director, 'Spike Jonze');
+    expect(movie.synopsis, 'Plot summary');
+    expect(movie.posterUrl, 'https://example.com/poster.jpg');
+    expect(movie.genres, 'Drama, Romance');
+    expect(movie.rating, 8.5);
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  test('Trailer.fromMap handles nullable fields', () {
+    final map = {
+      'id': 't1',
+      'movie_id': 'm1',
+      'title': 'Official Trailer',
+      'thumb_url': null,
+      'video_url': 'https://example.com/trailer.mp4',
+    };
+
+    final trailer = Trailer.fromMap(map);
+
+    expect(trailer.id, 't1');
+    expect(trailer.movieId, 'm1');
+    expect(trailer.title, 'Official Trailer');
+    expect(trailer.thumbUrl, isNull);
+    expect(trailer.videoUrl, 'https://example.com/trailer.mp4');
+  });
+
+  test('MovieCast.fromMap defaults to empty actor name', () {
+    final map = {
+      'id': 'c1',
+      'movie_id': 'm1',
+      'actor_name': null,
+      'role_name': 'Lead',
+      'avatar_url': 'https://example.com/avatar.jpg',
+    };
+
+    final cast = MovieCast.fromMap(map);
+
+    expect(cast.id, 'c1');
+    expect(cast.movieId, 'm1');
+    expect(cast.actorName, '');
+    expect(cast.roleName, 'Lead');
+    expect(cast.avatarUrl, 'https://example.com/avatar.jpg');
   });
 }
